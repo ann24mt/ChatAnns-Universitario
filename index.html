@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chat Ann's Universitario</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#261A3A">
+<link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chat Ann's">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<style>
+:root{--bg:#F4F2F7;--panel:#fff;--ink:#1E1630;--mute:#6B6180;--side:#261A3A;--sideink:#EDE7F7;--sidemute:#A99BC4;--acc:#F0A93A;--accink:#2A1A00;--user:#3B2A5E;--userink:#fff;--bot:#fff;--line:#E2DDEB;--err:#C0392B}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151021;--panel:#1E1830;--ink:#EEE9F7;--mute:#A399B8;--side:#0E0919;--bot:#261E3C;--user:#5B3FA0;--line:#33294A;--err:#FF7A6B}}
+:root[data-theme="dark"]{--bg:#151021;--panel:#1E1830;--ink:#EEE9F7;--mute:#A399B8;--side:#0E0919;--bot:#261E3C;--user:#5B3FA0;--line:#33294A;--err:#FF7A6B}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.5 Figtree,system-ui,sans-serif}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.hide{display:none!important}
+/* auth */
+#auth{min-height:100%;display:grid;place-items:center;padding:20px}
+.card{width:100%;max-width:400px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px}
+.brand{font:800 30px/1 'Bricolage Grotesque',sans-serif;margin:0}
+.brand i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--acc);margin-left:4px}
+.sub{color:var(--mute);margin:4px 0 0}
+.tabs{display:flex;gap:4px;background:var(--bg);border-radius:10px;padding:4px;margin:22px 0 16px}
+.tabs button{flex:1;border:0;background:none;padding:8px;border-radius:7px;font-weight:600;color:var(--mute)}
+.tabs button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+label{display:block;font-weight:600;font-size:13px;margin:12px 0 4px}
+input[type=text],input[type=email],input[type=password]{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+.chk{display:flex;gap:8px;align-items:center;margin:16px 0 4px;font-weight:500;font-size:14px}
+.chk input{width:17px;height:17px;accent-color:var(--user)}
+.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:600;background:var(--acc);color:var(--accink)}
+.btn.full{width:100%;margin-top:16px}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
+.btn.danger{background:none;border:1px solid var(--err);color:var(--err);padding:6px 12px}
+.msgerr{color:var(--err);font-size:13px;min-height:18px;margin-top:10px}
+/* app */
+#app{height:100%;display:grid;grid-template-columns:300px 1fr}
+aside{background:var(--side);color:var(--sideink);display:flex;flex-direction:column;min-height:0;padding:20px 14px 14px}
+aside .brand{color:var(--sideink)}
+aside .sub{color:var(--sidemute);font-size:14px}
+.side-btn{width:100%;text-align:left;border:1px solid rgba(255,255,255,.16);background:none;color:var(--sideink);padding:11px 14px;border-radius:10px;margin-top:10px;font-weight:600}
+.side-btn.main{background:var(--acc);color:var(--accink);border-color:var(--acc);margin-top:20px}
+.side-btn:hover{background:rgba(255,255,255,.08)}.side-btn.main:hover{filter:brightness(1.06);background:var(--acc)}
+.hist{flex:1;min-height:0;overflow-y:auto;margin:16px -4px 10px;padding:0 4px}
+.hist h4{margin:0 0 6px;font-size:12px;color:var(--sidemute);font-weight:600}
+.itemw{display:flex;align-items:center;border-radius:9px}
+.itemw:hover{background:rgba(255,255,255,.07)}.itemw.on{background:rgba(255,255,255,.14)}
+.item{flex:1;min-width:0;text-align:left;border:0;background:none;color:var(--sideink);padding:9px 10px}
+.del{border:0;background:none;color:var(--sidemute);padding:8px 10px;border-radius:8px;font-size:13px}
+.del:hover,.del.armed{color:#FFB4A8}.del.armed{font-weight:600}
+.btn.danger.armed{background:var(--err);color:#fff}
+.item b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item small{color:var(--sidemute)}
+.me{display:flex;align-items:center;gap:10px;border-top:1px solid rgba(255,255,255,.14);padding-top:12px}
+.me div{flex:1;min-width:0}.me b,.me small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me small{color:var(--sidemute)}
+.me button{border:1px solid rgba(255,255,255,.25);background:none;color:var(--sideink);border-radius:8px;padding:6px 12px;font-weight:600}.me button:hover{background:rgba(255,255,255,.1)}
+main{display:flex;flex-direction:column;min-width:0;min-height:0;height:100%}
+.top{display:none;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+.top button{border:1px solid var(--line);background:none;border-radius:8px;padding:6px 10px}
+#msgs{flex:1;overflow-y:auto;padding:24px 20px}
+.col{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.m{max-width:82%;padding:11px 15px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.m.b{align-self:flex-start;background:var(--bot);border:1px solid var(--line);border-bottom-left-radius:4px}
+.m.u{align-self:flex-end;background:var(--user);color:var(--userink);border-bottom-right-radius:4px}
+.m .f{display:block;font-size:13px;opacity:.85;margin-bottom:4px}
+.dots span{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mute);margin-right:4px;animation:bl 1s infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes bl{0%,80%,100%{opacity:.25}40%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.dots span{animation:none}}
+.composer{padding:10px 20px 18px}
+.box{max-width:760px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:2px 4px 6px}
+.chip{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px}
+.chip.bad{border-color:var(--err);color:var(--err)}
+.row{display:flex;align-items:flex-end;gap:8px}
+.clip{border:0;background:none;font-size:20px;padding:8px;color:var(--mute);border-radius:10px}
+textarea{flex:1;resize:none;border:0;background:none;color:var(--ink);font:inherit;padding:9px 4px;max-height:160px;min-height:40px}
+textarea:focus-visible{outline:none}
+.send{background:var(--acc);color:var(--accink);border:0;border-radius:12px;padding:10px 18px;font-weight:700}
+.send:disabled{opacity:.45;cursor:not-allowed}
+.hint{max-width:760px;margin:6px auto 0;color:var(--mute);font-size:12px;text-align:center}
+/* + menú */
+.plusw{position:relative}
+.plus{width:38px;height:38px;border:0;background:var(--bg);border-radius:50%;font-size:26px;line-height:1;color:var(--ink);transition:transform .25s ease}
+.plus.open{transform:rotate(180deg)}
+.pmenu{position:absolute;left:0;bottom:calc(100% + 10px);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:5px;display:flex;flex-direction:column;min-width:176px;box-shadow:0 6px 22px rgba(0,0,0,.2);z-index:5}
+.pmenu button{display:flex;align-items:center;gap:9px;border:0;background:none;padding:8px 10px;border-radius:8px;font-size:14px;white-space:nowrap;opacity:0;transform:translateY(6px);animation:pin .2s ease forwards}
+.pmenu button:nth-child(2){animation-delay:.09s}
+.pmenu button:hover{background:var(--bg)}
+.pmenu svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@keyframes pin{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.plus{transition:none}.pmenu button{animation:none;opacity:1;transform:none}}
+/* cuenta */
+.modal{overflow-y:auto}.modal.sm{max-width:420px}#pw{z-index:25}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.x{border:0;background:none;font-size:18px;padding:4px 8px;color:var(--mute)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:16px 0}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.stack{display:flex;flex-direction:column;gap:8px}
+details{margin-top:12px;color:var(--mute);font-size:14px}summary{cursor:pointer;color:var(--ink);font-weight:500}details p{margin:8px 0 0}
+.dz{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
+.pwr{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;margin:12px 0}.pwr label{margin:0}
+@media (max-width:480px){.pwr{grid-template-columns:1fr;gap:4px}}
+.pwf{position:relative}.pwf input{padding-right:46px}
+.eye{position:absolute;right:2px;top:50%;transform:translateY(-50%);border:0;background:none;padding:8px 10px;color:var(--mute);border-radius:8px;display:flex}.eye:hover{color:var(--ink)}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(10,5,20,.55);display:grid;place-items:center;padding:20px;z-index:20}
+.modal{background:var(--panel);border-radius:18px;width:100%;max-width:520px;max-height:85%;display:flex;flex-direction:column;padding:22px;border:1px solid var(--line)}
+.modal h2{font:800 22px 'Bricolage Grotesque',sans-serif;margin:0 0 4px}
+.list{overflow-y:auto;margin:14px 0;display:flex;flex-direction:column;gap:8px}
+.doc{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.doc div{flex:1;min-width:0}.doc b{display:block;overflow-wrap:anywhere}.doc small{color:var(--mute)}
+.empty{color:var(--mute);text-align:center;padding:22px 0}
+.acts{display:flex;gap:8px;justify-content:flex-end}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:30;max-width:90%}
+@media (max-width:760px){
+ #app{grid-template-columns:1fr}
+ aside{position:fixed;inset:0 20% 0 0;z-index:15;transform:translateX(-100%);transition:transform .2s;padding-top:calc(20px + env(safe-area-inset-top,0px))}
+ aside.open{transform:none}
+ .top{display:flex}.m{max-width:92%}
+}
+</style></head>
+<body>
+<section id="auth">
+ <div class="card">
+  <h1 class="brand">Chat Ann's<i></i></h1><p class="sub">Universitario</p>
+  <div class="tabs"><button id="tReg" class="on" type="button">Registrarme</button><button id="tLog" type="button">Iniciar sesión</button></div>
+  <div id="nameW"><label for="fName">Tu nombre</label><input id="fName" type="text" autocomplete="given-name" placeholder="Ej. Ana"></div>
+  <label for="fMail">Correo universitario</label><input id="fMail" type="email" autocomplete="username" placeholder="Ej: 20201546@auniversidad.pe">
+  <label for="fPass">Contraseña</label><input id="fPass" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres">
+  <label class="chk"><input id="fSave" type="checkbox"> ¿Guardar información de usuario?</label>
+  <div class="msgerr" id="aErr" role="alert"></div>
+  <button class="btn full" id="aGo" type="button">Crear cuenta</button>
+ </div>
+</section>
+
+<div id="app" class="hide">
+ <aside id="side">
+  <h1 class="brand">Chat Ann's<i></i></h1><p class="sub">Universitario</p>
+  <button class="side-btn main" id="bNew" type="button">+ Nuevo chat</button>
+  <button class="side-btn" id="bDocs" type="button">SILABOS (PDF'S)</button>
+  <div class="hist"><h4>Tus conversaciones</h4><div id="hist"></div></div>
+  <div class="me"><div><b id="meN"></b><small id="meE"></small></div><button id="bAcc" type="button">Cuenta</button></div>
+ </aside>
+ <main>
+  <div class="top"><button id="bMenu" type="button" aria-label="Abrir conversaciones">☰</button><b>Chat Ann's</b></div>
+  <div id="msgs"><div class="col" id="col"></div></div>
+  <div class="composer"><div class="box">
+   <div class="chips" id="chips"></div>
+   <div class="row">
+    <div class="plusw"><button class="plus" id="bPlus" type="button" aria-label="Agregar archivos" aria-haspopup="menu" aria-expanded="false">+</button>
+     <div class="pmenu hide" id="pMenu" role="menu">
+      <button id="mFile" type="button" role="menuitem"><svg viewBox="0 0 24 24"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 01-7.8-7.8l8.6-8.6a3.7 3.7 0 015.2 5.2l-8.6 8.6a1.8 1.8 0 01-2.6-2.6l7.9-7.9"/></svg>Subir archivos</button>
+      <button id="mImg" type="button" role="menuitem"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="1.6"/><path d="M21 15l-5-5L5 21"/></svg>Subir imágenes</button>
+     </div></div>
+    <textarea id="ta" rows="1" placeholder="Escribe un mensaje…" aria-label="Mensaje"></textarea>
+    <button class="send" id="bSend" type="button">Enviar</button>
+   </div>
+  </div><div class="hint">Enter para enviar · Shift + Enter para salto de línea</div></div>
+ </main>
+</div>
+<input type="file" id="fileIn" accept=".pdf,.txt,.md,application/pdf,text/plain,image/png,image/jpeg,image/webp" multiple class="hide">
+<div id="acc" class="ov hide"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="accT">
+ <div class="hd"><div><h2 id="accT">Cuenta</h2><div class="sub">Tu cuenta en este dispositivo.</div></div><button class="x" id="aClose" type="button" aria-label="Cerrar">✕</button></div>
+ <dl class="kv"><dt>Nombre</dt><dd id="aN"></dd><dt>Correo</dt><dd id="aE"></dd><dt>Registro</dt><dd id="aR"></dd></dl>
+ <div class="stack"><button class="btn ghost" id="bPw" type="button">Cambiar contraseña</button><button class="btn ghost" id="aOut" type="button">Cerrar sesión</button></div>
+ <details><summary>Usarla como app en el celular</summary><p>Android (Chrome): menú ⋮ → Instalar app. iPhone (Safari): Compartir → Añadir a pantalla de inicio. Sin internet podrás abrirla, ver tus chats y buscar en tus sílabos por palabras; para respuestas con IA necesitas internet.</p></details>
+ <div class="dz"><button class="btn danger" id="bDel" type="button">Eliminar cuenta</button>
+  <div id="delBox" class="hide"><label for="delPw">Escribe tu contraseña para confirmar</label><input id="delPw" type="password" autocomplete="current-password">
+   <div class="msgerr" id="delErr" role="alert"></div><button class="btn danger armed" id="delGo" type="button">Eliminar mi cuenta definitivamente</button></div></div>
+</div></div>
+<div id="pw" class="ov hide"><div class="modal sm" role="dialog" aria-modal="true" aria-labelledby="pwT">
+ <h2 id="pwT">Cambiar contraseña</h2>
+ <div class="pwr"><label for="pOld">Escriba su contraseña antigua</label><input id="pOld" type="password" autocomplete="current-password"></div>
+ <div class="pwr"><label for="pNew">Nueva contraseña</label><input id="pNew" type="password" autocomplete="new-password"></div>
+ <div class="pwr"><label for="pNew2">Confirme su contraseña nueva</label><input id="pNew2" type="password" autocomplete="new-password"></div>
+ <div class="msgerr" id="pErr" role="alert"></div>
+ <div class="acts"><button class="btn ghost" id="pCancel" type="button">Cancelar</button><button class="btn" id="pSave" type="button">Guardar contraseña</button></div>
+</div></div>
+<div id="toast" class="hide" role="status"></div>
+<div id="modal" class="ov hide"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mT">
+ <h2 id="mT">SILABOS (PDF'S)</h2><div class="sub">Sílabos que ya leí y guardé. <b id="cnt"></b></div>
+ <div class="list" id="dl"></div>
+ <div class="acts"><button class="btn ghost" id="mEx" type="button">Cargar ejemplo</button><button class="btn ghost" id="mClose" type="button">Cerrar</button><button class="btn" id="mAdd" type="button">Agregar</button></div>
+</div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+ set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},
+ del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const SS={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+let mode='reg',user=null,data=null,curId=null,pending=[],busy=false;
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add('hide'),3200)}
+
+/* ---------- Autenticación ---------- */
+async function hp(p,s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s+p));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return btoa(unescape(encodeURIComponent(s+p)))}}
+function setMode(m){mode=m;$('tReg').classList.toggle('on',m==='reg');$('tLog').classList.toggle('on',m==='log');
+ $('nameW').classList.toggle('hide',m!=='reg');$('aGo').textContent=m==='reg'?'Crear cuenta':'Iniciar sesión';$('aErr').textContent='';
+ $('fPass').autocomplete=m==='reg'?'new-password':'current-password'}
+$('tReg').onclick=()=>setMode('reg');$('tLog').onclick=()=>setMode('log');
+$('aGo').onclick=async()=>{
+ const err=t=>$('aErr').textContent=t;
+ const mail=$('fMail').value.trim().toLowerCase(),pass=$('fPass').value,name=$('fName').value.trim();
+ if(!/^[a-z0-9._-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.pe$/.test(mail))return err('Usa tu correo universitario, por ejemplo 20201546@auniversidad.pe');
+ if(pass.length<6)return err('La contraseña debe tener al menos 6 caracteres.');
+ const users=LS.get('ann_users',{});
+ if(mode==='reg'){
+  if(!name)return err('Escribe tu nombre para que pueda saludarte.');
+  if(users[mail])return err('Ese correo ya está registrado. Inicia sesión.');
+  const salt=uid();users[mail]={name,salt,created:Date.now(),hash:await hp(pass,salt)};
+  if(!LS.set('ann_users',users))return err('No se pudo guardar la cuenta en este dispositivo.');
+ }else{
+  const u=users[mail];
+  if(!u)return err('No encontré esa cuenta. Regístrate primero.');
+  if(await hp(pass,u.salt)!==u.hash)return err('Contraseña incorrecta.');
+ }
+ if($('fSave').checked)LS.set('ann_remember',mail);else{LS.del('ann_remember')}
+ SS.set('ann_session',mail);enter(mail);
+};
+$('fPass').addEventListener('keydown',e=>{if(e.key==='Enter')$('aGo').click()});
+const logout=()=>{SS.del('ann_session');LS.del('ann_remember');location.reload()};
+const U=()=>LS.get('ann_users',{});
+const hideAll=()=>{['acc','pw','modal'].forEach(i=>$(i).classList.add('hide'))};
+$('bAcc').onclick=()=>{const u=U()[user];$('aN').textContent=u.name;$('aE').textContent=user;
+ $('aR').textContent=u.created?new Date(u.created).toLocaleString('es-PE',{dateStyle:'long',timeStyle:'short'}):'No disponible (cuenta creada antes de esta función)';
+ $('delBox').classList.add('hide');$('delPw').value='';$('delPw')._hide();$('delErr').textContent='';$('acc').classList.remove('hide');$('side').classList.remove('open')};
+$('aClose').onclick=()=>$('acc').classList.add('hide');$('aOut').onclick=logout;
+$('bPw').onclick=()=>{['pOld','pNew','pNew2'].forEach(i=>{$(i).value='';$(i)._hide()});$('pErr').textContent='';$('pw').classList.remove('hide');$('pOld').focus()};
+$('pCancel').onclick=()=>$('pw').classList.add('hide');
+$('pSave').onclick=async()=>{const e=t=>$('pErr').textContent=t,us=U(),u=us[user],o=$('pOld').value,n=$('pNew').value,n2=$('pNew2').value;
+ if(!o||!n||!n2)return e('Completa los tres campos.');
+ if(await hp(o,u.salt)!==u.hash)return e('La contraseña antigua no es correcta.');
+ if(n.length<6)return e('La nueva contraseña debe tener al menos 6 caracteres.');
+ if(n!==n2)return e('La confirmación no coincide con la nueva contraseña.');
+ if(n===o)return e('La nueva contraseña debe ser distinta de la antigua.');
+ const salt=uid();us[user]={...u,salt,hash:await hp(n,salt)};
+ if(!LS.set('ann_users',us))return e('No se pudo guardar en este dispositivo.');
+ $('pw').classList.add('hide');toast('Contraseña actualizada')};
+$('bDel').onclick=()=>{$('delBox').classList.toggle('hide');$('delPw').focus()};
+$('delGo').onclick=async()=>{const us=U(),u=us[user];
+ if(!$('delPw').value||await hp($('delPw').value,u.salt)!==u.hash)return $('delErr').textContent='Contraseña incorrecta.';
+ delete us[user];LS.set('ann_users',us);LS.del('ann_data_'+user);
+ if(LS.get('ann_remember',null)===user)LS.del('ann_remember');
+ SS.del('ann_session');SS.set('ann_msg','Tu cuenta y sus datos fueron eliminados.');location.reload()};
+['acc','pw'].forEach(i=>$(i).addEventListener('click',e=>{if(e.target===$(i))$(i).classList.add('hide')}));
+
+/* ---------- Datos ---------- */
+const save=()=>{if(!LS.set('ann_data_'+user,data))toast('Almacenamiento lleno: elimina un sílabo antiguo.')};
+const chat=()=>data.chats.find(c=>c.id===curId);
+const bot=(c,t)=>c.messages.push({r:'b',t});
+const first=()=>user&&LS.get('ann_users',{})[user].name.split(' ')[0];
+const GREET=()=>`Hola, ${first()}, ¿en qué te puedo ayudar? ¿Qué necesitas?`;
+const ASK=()=>`Hola, ${first()}, ¿Cuál es tu sílabo?`;
+
+function enter(mail){
+ user=mail;const u=LS.get('ann_users',{})[mail];
+ data=LS.get('ann_data_'+mail,null)||{docs:[],chats:[]};
+ $('auth').classList.add('hide');$('app').classList.remove('hide');
+ $('meN').textContent=u.name;$('meE').textContent=mail;
+ if(!data.chats.length)newChat();else{curId=data.chats[0].id;render()}
+}
+function newChat(){
+ const has=data.docs.length>0;
+ const c={id:uid(),title:'Nuevo chat',created:Date.now(),mode:has?'qa':'collect',stage:'first',messages:[]};
+ bot(c,has?GREET():ASK());data.chats.unshift(c);curId=c.id;pending=[];save();render();
+ $('side').classList.remove('open');$('ta').focus();
+}
+$('bNew').onclick=newChat;
+
+function arm(b,label,fn){b.onclick=()=>{if(b.dataset.a){clearTimeout(b._t);fn();return}b.dataset.a=1;b.textContent='¿Seguro?';b.classList.add('armed');
+ b._t=setTimeout(()=>{delete b.dataset.a;b.textContent=label;b.classList.remove('armed')},3000)}}
+function delChat(id){data.chats=data.chats.filter(c=>c.id!==id);
+ if(!data.chats.length){newChat();return}
+ if(curId===id){curId=data.chats[0].id;pending=[]}save();render()}
+/* ---------- Render ---------- */
+function render(){
+ const h=$('hist');h.innerHTML='';
+ data.chats.forEach(c=>{const w=document.createElement('div');w.className='itemw'+(c.id===curId?' on':'');
+  const b=document.createElement('button');b.className='item';b.type='button';
+  b.innerHTML=`<b>${esc(c.title)}</b><small>${new Date(c.created).toLocaleDateString('es-PE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</small>`;
+  b.onclick=()=>{curId=c.id;pending=[];render();$('side').classList.remove('open')};
+  const x=document.createElement('button');x.type='button';x.className='del';x.textContent='🗑';x.title='Eliminar chat';x.setAttribute('aria-label','Eliminar chat '+c.title);
+  arm(x,'🗑',()=>delChat(c.id));w.append(b,x);h.appendChild(w)});
+ const col=$('col');col.innerHTML='';
+ chat().messages.forEach(m=>{const d=document.createElement('div');d.className='m '+m.r;
+  d.innerHTML=(m.f&&m.f.length?`<span class="f">📎 ${m.f.map(esc).join(', ')}</span>`:'')+esc(m.t||'').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');col.appendChild(d)});
+ if(chat().mode==='collect'&&!data.docs.length){const d=document.createElement('div');d.className='m b';d.innerHTML='¿No tienes un sílabo a la mano? <button type="button" class="btn ghost" id="bEx" style="margin-top:6px;display:block">Cargar sílabo de ejemplo</button>';col.appendChild(d);$('bEx').onclick=loadExample}
+ if(busy){const d=document.createElement('div');d.className='m b dots';d.innerHTML='<span></span><span></span><span></span>';col.appendChild(d)}
+ renderChips();$('msgs').scrollTop=$('msgs').scrollHeight;
+}
+function renderChips(){const c=$('chips');c.innerHTML='';c.classList.toggle('hide',!pending.length);
+ pending.forEach((p,i)=>{const s=document.createElement('span');s.className='chip'+(p.err?' bad':'');
+  s.textContent=(p.loading?'Leyendo (puede tardar)… ':p.err?'No se pudo leer: ':'')+p.name;
+  if(!p.loading){const x=document.createElement('button');x.type='button';x.textContent=' ✕';x.style.cssText='border:0;background:none;padding:0 0 0 6px';x.setAttribute('aria-label','Quitar');x.onclick=()=>{pending.splice(i,1);renderChips()};s.appendChild(x)}
+  c.appendChild(s)});
+ $('bSend').disabled=busy||pending.some(p=>p.loading)}
+
+/* ---------- Lectura de archivos: PDF, imágenes y texto ---------- */
+const isImg=f=>/^image\//.test(f.type)||/\.(png|jpe?g|webp)$/i.test(f.name);
+const API='PEGA_AQUI_LA_URL_DE_TU_WORKER';
+async function callAI(payload){
+ if(!API||API.startsWith('PEGA'))throw{code:'noai'};
+ let r;try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})}catch(e){throw{code:'net'}}
+ if(r.status===429)throw{code:'rate_limited'};
+ if(!r.ok)throw{code:'err'};
+ return(await r.json()).text||'';
+}
+function toB64(b){return new Promise((ok,no)=>{const u=URL.createObjectURL(b),im=new Image();
+ im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);
+  cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);ok(cv.toDataURL('image/jpeg',.85).split(',')[1])};
+ im.onerror=()=>no({code:'img'});im.src=u})}
+async function transcribe(blobs){
+ let out='';
+ for(let i=0;i<blobs.length;i+=4){
+  const images=[];for(const b of blobs.slice(i,i+4))images.push({mime:'image/jpeg',data:await toB64(b)});
+  out+=await callAI({messages:[{role:'user',content:'Estas imágenes son páginas o fotos de un sílabo universitario. Transcribe fielmente TODO el texto visible, en el orden de lectura: nombre del curso, docente, créditos, semanas o sesiones, contenidos, evaluaciones, fechas, porcentajes y bibliografía. Convierte las tablas en filas con " | " entre columnas. No resumas ni inventes: si algo no se lee, escribe [ilegible]. Devuelve solo la transcripción.'}],images})+'\n'}
+ return out;
+}
+async function readFile(f){
+ if(isImg(f))return transcribe([f]);
+ if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){
+  const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;const n=pdf.numPages;let out='',plain=0;
+  for(let i=1;i<=n;i++){const pg=await pdf.getPage(i);const tc=await pg.getTextContent();let y=null,t='';
+   tc.items.forEach(x=>{const yy=x.transform[5];if(y!==null&&Math.abs(yy-y)>3)t+='\n';else if(t&&!/[ \n]$/.test(t))t+=' ';t+=x.str;y=yy});
+   plain+=t.replace(/\s/g,'').length;out+=`[Página ${i}]\n${t}\n`}
+  if(plain>=60*n)return out;
+  /* PDF escaneado o con imágenes: leo las páginas como imágenes */
+  const blobs=[];
+  for(let i=1;i<=Math.min(n,10);i++){const pg=await pdf.getPage(i);const vp=pg.getViewport({scale:1.6});
+   const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;
+   await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+   blobs.push(await new Promise(r=>cv.toBlob(r,'image/jpeg',.85)))}
+  return transcribe(blobs);
+ }
+ return await f.text();
+}
+function whyErr(e){if(e&&e.code==='not_granted')toast('Necesito tu permiso para leer imágenes y PDFs escaneados.');
+ else if(e&&e.code==='noimg')toast('Leer imágenes no está disponible en esta vista.');
+ else if(e&&e.code==='rate_limited')toast('Demasiadas lecturas seguidas. Espera un momento.')
+ else if(e&&['noai','net','err'].includes(e.code))toast('No se pudo conectar con la IA para leer la imagen. Revisa tu internet o la configuración del Worker.')}
+const LIM={pdf:8,img:50},NAME={pdf:'PDFs',img:'imágenes'};
+const kindOf=x=>x.kind||(isImg(x)?'img':(/\.pdf$/i.test(x.name)||x.type==='application/pdf')?'pdf':'txt');
+const count=k=>data.docs.filter(d=>kindOf(d)===k).length+pending.filter(p=>!p.err&&p.kind===k).length;
+const full=k=>LIM[k]&&count(k)>=LIM[k]&&(toast(`Llegaste al máximo de ${LIM[k]} ${NAME[k]}. Elimina alguno en SILABOS (PDF'S) para agregar más.`),true);
+const cap=k=>k==='img'?12000:60000;
+async function addFiles(files){
+ for(const f of [...files]){const k=kindOf(f);if(full(k))continue;
+  const p={name:f.name,kind:k,loading:true};pending.push(p);renderChips();
+  try{const t=(await readFile(f)).trim();if(t.replace(/\[Página \d+\]/g,'').trim().length<20)throw 0;p.text=t.slice(0,cap(k))}
+  catch(e){p.err=true;whyErr(e)}
+  p.loading=false;renderChips()}
+}
+function pick(accept,cb){const i=$('fileIn');i.accept=accept;i.onchange=e=>{const f=[...e.target.files];e.target.value='';cb(f)};i.click()}
+const pm=$('pMenu'),pb=$('bPlus');
+function menu(o){pm.classList.toggle('hide',!o);pb.classList.toggle('open',o);pb.setAttribute('aria-expanded',o)}
+pb.onclick=e=>{e.stopPropagation();menu(pm.classList.contains('hide'))};
+document.addEventListener('click',e=>{if(!pm.contains(e.target))menu(false)});
+$('mFile').onclick=()=>{menu(false);pick('.pdf,.txt,.md,application/pdf,text/plain',addFiles)};
+$('mImg').onclick=()=>{menu(false);pick('image/png,image/jpeg,image/webp',addFiles)};
+$('ta').addEventListener('paste',e=>{const fs=[...(e.clipboardData&&e.clipboardData.files||[])].filter(isImg);if(fs.length){e.preventDefault();addFiles(fs)}});
+
+/* ---------- Conversación ---------- */
+const RE_DONE=/^\s*(no|nop|nope|ninguno|ninguna|ya|ya est[aá]|ya no|eso es todo|es todo|nada m[aá]s|no hay m[aá]s|listo|son todos|solo (esos|eso|este))\b/i;
+const RE_BYE=/\b(adi[oó]s|chau|chao|hasta luego|hasta pronto|nos vemos|bye|me despido|me voy)\b/i;
+const SYS=`Eres "Chat Ann's Universitario", asistente de una estudiante o un estudiante universitario. Responde SIEMPRE en español, de forma clara y breve. Responde únicamente con base en los sílabos (pueden venir de PDF, texto o imágenes transcritas) guardados abajo (cursos, sesiones, semanas, fechas, evaluaciones, bibliografía, requisitos, docentes). Si algo no aparece en ellos, dilo con honestidad y no inventes. Si la pregunta abarca varios cursos, organiza la respuesta por curso.\n\nSÍLABOS GUARDADOS:\n`;
+
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function context(q){
+ const B=120000;
+ if(data.docs.reduce((a,d)=>a+d.text.length,0)<=B)return data.docs.map(d=>`### ${d.name}\n${d.text}`).join('\n\n');
+ const qw=[...new Set(norm(q).match(/[a-z0-9]{4,}/g)||[])],ch=[];
+ data.docs.forEach((d,di)=>{for(let i=0,k=0;i<d.text.length;i+=1500,k++){const t=d.text.slice(i,i+1500),n=norm(t);let sc=k===0?1e3:0;qw.forEach(w=>{if(n.includes(w))sc++});ch.push({di,k,t,sc})}});
+ ch.sort((a,b)=>b.sc-a.sc);let used=0;const pk=[];
+ for(const c of ch){if(used+c.t.length>B)continue;pk.push(c);used+=c.t.length}
+ pk.sort((a,b)=>a.di-b.di||a.k-b.k);
+ return pk.map(c=>`### ${data.docs[c.di].name} (fragmento ${c.k+1})\n${c.t}`).join('\n\n');
+}
+const STOP=new Set('para como cual cuales cuando donde quien quienes cuanto cuantos cuantas esta este estos estas esos esas tiene tienen sobre entre desde hasta pero porque por que mis sus tus los las del una uno unos unas con sin hay son ser fue eso esa ese dime dame necesito quiero puedes puede saber'.split(' '));
+function localAnswer(q){
+ const st=[...new Set(norm(q).match(/[a-z0-9]+/g)||[])].filter(w=>w.length>=3&&!STOP.has(w)).map(w=>w.length>6?w.slice(0,6):w);
+ if(!st.length)return'Escribe tu pregunta con alguna palabra clave, por ejemplo el nombre del curso, "examen" o "bibliografía".';
+ const ch=[];
+ data.docs.forEach(d=>{let buf='';
+  const push=()=>{for(let i=0;i<buf.length;i+=600){const t=buf.slice(i,i+600).trim();if(t)ch.push({n:d.name,t})}buf=''};
+  d.text.split('\n').forEach(l=>{buf+=l+'\n';if(buf.length>=500)push()});push()});
+ ch.forEach(c=>{const n=norm(c.t);c.sc=st.reduce((a,w)=>a+(n.includes(w)?1:0),0)});
+ const top=ch.filter(c=>c.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,3);
+ if(!top.length)return'No encontré nada relacionado en tus sílabos. Prueba con otras palabras, por ejemplo el nombre del curso o "evaluación".';
+ return'Esto es lo más relacionado que encontré en tus sílabos:\n\n'+top.map(c=>`📄 ${c.n}\n${c.t}`).join('\n\n');
+}
+const WHY={noai:'La inteligencia no está disponible en esta vista',not_granted:'No diste permiso a la inteligencia',rate_limited:'Se alcanzó el límite de uso de la inteligencia'};
+async function ai(c){
+ const ctx=context(c.messages.filter(m=>m.r==='u').slice(-2).map(m=>m.t).join(' '));
+ let h=c.messages.filter(m=>m.t).slice(-16).map(m=>({role:m.r==='u'?'user':'assistant',content:m.t+(m.f&&m.f.length?` (adjuntó: ${m.f.join(', ')})`:'')}));
+ while(h.length&&h[0].role!=='user')h.shift();
+ const t=[];h.forEach(x=>{const l=t[t.length-1];if(l&&l.role===x.role)l.content+='\n'+x.content;else t.push({...x})});
+ return callAI({system:SYS+ctx,messages:t});
+}
+async function respond(c,text,files){
+ const hasDoc=files.length>0||(text.length>=200&&c.mode==='collect');
+ if(c.mode==='collect'){
+  if(hasDoc){
+   files.forEach(f=>data.docs.push({id:uid(),name:f.name,kind:f.kind,text:f.text,added:Date.now()}));
+   if(!files.length)data.docs.push({id:uid(),name:'Texto pegado '+(data.docs.length+1),kind:'txt',text:text.slice(0,60000),added:Date.now()});
+   c.stage='more';bot(c,'Muy bien, ya lo tengo guardado, ¿Hay otros sílabos que me tengas que dar?');
+  }else if(c.stage==='more'&&RE_DONE.test(text)){
+   c.mode='qa';bot(c,'Sí, eso es todo, ya tengo todo guardado. Pregúntame de ahora en adelante lo que desees saber de tus cursos.');
+  }else if(RE_BYE.test(text)){bot(c,'Está bien. Me alegra haberte ayudado, ¡cuídate!')}
+  else bot(c,c.stage==='more'?'Envíamelo adjuntando un PDF o una imagen con el clip 📎, o pegando el texto aquí. Si ya no tienes más, dime "no".':'Necesito tu sílabo para empezar. Adjunta un PDF o una imagen con el clip 📎, o pega el texto aquí.');
+ }else if(RE_BYE.test(text)&&text.length<70){
+  bot(c,'Está bien. Me alegra haberte ayudado, ¡cuídate!');
+ }else if(!data.docs.length){
+  bot(c,'Todavía no tengo sílabos guardados. Presiona SILABOS (PDF\'S) y luego Agregar para subirlos.');
+ }else{
+  busy=true;render();
+  try{bot(c,await ai(c))}catch(e){bot(c,(WHY[e&&e.code]||'No pude usar la inteligencia ahora')+', así que busqué por palabras clave.\n\n'+localAnswer(text))}
+  busy=false;
+ }
+ save();render();
+}
+async function send(){
+ const ta=$('ta'),text=ta.value.trim();
+ if(busy||pending.some(p=>p.loading))return;
+ const files=pending.filter(p=>!p.err);
+ if(!text&&!files.length)return;
+ const c=chat();pending=[];ta.value='';size();
+ c.messages.push({r:'u',t:text,f:files.map(f=>f.name)});
+ if(c.title==='Nuevo chat')c.title=(text||files[0].name).slice(0,40);
+ save();render();await respond(c,text,files);$('ta').focus();
+}
+function size(){const t=$('ta');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,160)+'px'}
+$('ta').addEventListener('input',size);
+$('ta').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}});
+$('bSend').onclick=send;
+$('bMenu').onclick=()=>$('side').classList.toggle('open');
+
+/* ---------- Sílabo de ejemplo ---------- */
+const EJEMPLO=`SÍLABO DE EJEMPLO (documento ficticio para pruebas)
+Curso: Programación I
+Código: INF-101 | Créditos: 4 | Ciclo: II | Modalidad: Presencial
+Docente: Mg. Carlos Mendoza Rivas | Correo: cmendoza@auniversidad.pe
+Horario: Martes 08:00-11:00 (teoría), Jueves 14:00-16:00 (laboratorio) | Aula: Laboratorio 3
+
+SUMILLA
+Curso teórico-práctico que introduce la lógica de programación, las variables, las estructuras de control, las funciones y las colecciones usando Python.
+
+PROGRAMACIÓN SEMANAL
+Semana 1: Introducción al curso y algoritmos
+Semana 2: Variables, tipos de datos y operadores
+Semana 3: Condicionales (if, else, elif)
+Semana 4: Bucles (while, for). Práctica calificada 1
+Semana 5: Funciones
+Semana 6: Listas y tuplas
+Semana 7: Diccionarios y cadenas
+Semana 8: EXAMEN PARCIAL
+Semana 9: Archivos de texto
+Semana 10: Manejo de errores
+Semana 11: Introducción a la programación orientada a objetos. Práctica calificada 2
+Semana 12: Clases y objetos
+Semana 13: Herencia
+Semana 14: Proyecto integrador (avance)
+Semana 15: Exposición de proyectos
+Semana 16: EXAMEN FINAL
+
+SISTEMA DE EVALUACIÓN
+Práctica calificada 1 (semana 4): 10%
+Práctica calificada 2 (semana 11): 10%
+Examen parcial (semana 8): 25%
+Proyecto integrador (semana 15): 25%
+Examen final (semana 16): 30%
+Nota mínima aprobatoria: 11. Asistencia mínima: 70%.
+
+BIBLIOGRAFÍA
+Matthes, E. (2023). Python Crash Course (3.ª ed.). No Starch Press.
+Downey, A. (2015). Think Python (2.ª ed.). O'Reilly.`;
+function loadExample(){
+ if(data.docs.some(d=>d.example)){toast('Ya cargaste el sílabo de ejemplo');return}
+ data.docs.push({id:uid(),name:'Sílabo de ejemplo (Programación I).txt',kind:'txt',text:EJEMPLO,added:Date.now(),example:true});
+ const c=chat(),tip='Prueba preguntando, por ejemplo: "¿Cuándo es el examen parcial?" o "¿Cómo se evalúa el curso?"';
+ if(c.mode==='collect'){c.mode='qa';bot(c,'Cargué un sílabo de ejemplo y ya tengo todo guardado. '+tip)}
+ else bot(c,'Listo, cargué un sílabo de ejemplo (Programación I). '+tip);
+ save();render();if(!$('modal').classList.contains('hide'))drawDocs()}
+$('mEx').onclick=loadExample;
+/* ---------- Ventana de sílabos ---------- */
+function drawDocs(){
+ const l=$('dl');l.innerHTML='';$('cnt').textContent=`PDFs ${data.docs.filter(d=>kindOf(d)==='pdf').length}/8 · Imágenes ${data.docs.filter(d=>kindOf(d)==='img').length}/50`;
+ if(!data.docs.length){l.innerHTML='<div class="empty">Aún no has subido sílabos. Presiona Agregar para subir tu primer PDF o imagen.</div>';return}
+ data.docs.forEach(d=>{const r=document.createElement('div');r.className='doc';
+  r.innerHTML=`<span>📄</span><div><b>${esc(d.name)}</b><small>${new Date(d.added).toLocaleDateString('es-PE')} · ${Math.round(d.text.length/1000)}k caracteres leídos</small></div>`;
+  const b=document.createElement('button');b.className='btn danger';b.type='button';b.textContent='Eliminar';
+  arm(b,'Eliminar',()=>{data.docs=data.docs.filter(x=>x.id!==d.id);bot(chat(),`Listo, eliminé "${d.name}" de mis sílabos guardados.`);save();render();drawDocs();toast('Sílabo eliminado')});
+  r.appendChild(b);l.appendChild(r)});
+}
+$('bDocs').onclick=()=>{drawDocs();$('modal').classList.remove('hide');$('side').classList.remove('open')};
+$('mClose').onclick=()=>$('modal').classList.add('hide');
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').classList.add('hide')});
+$('mAdd').onclick=()=>{pick('.pdf,.txt,.md,application/pdf,text/plain,image/png,image/jpeg,image/webp',async fs=>{
+  const names=[];
+  for(const f of fs){const k=kindOf(f);if(full(k))continue;toast('Leyendo '+f.name+'…');
+   try{const t=(await readFile(f)).trim();if(t.length<20)throw 0;data.docs.push({id:uid(),name:f.name,kind:k,text:t.slice(0,cap(k)),added:Date.now()});names.push(f.name);drawDocs()}
+   catch(x){toast('No pude leer '+f.name);whyErr(x)}}
+  if(names.length){bot(chat(),'Listo, volví a leer, entender y guardar tus sílabos actualizados: '+names.join(', ')+'.');save();render();drawDocs();toast('Sílabo agregado')}
+ });};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){hideAll();menu(false)}});
+
+/* ---------- Ojo para ver/ocultar contraseña ---------- */
+const EYE='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYEOFF='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.9 10.9 0 0112 19c-7 0-11-7-11-7a19.8 19.8 0 015.06-5.94M9.9 4.24A10.9 10.9 0 0112 4c7 0 11 7 11 7a19.9 19.9 0 01-3.16 4.19M14.12 14.12a3 3 0 11-4.24-4.24M1 1l22 22"/></svg>';
+document.querySelectorAll('input[type=password]').forEach(i=>{
+ const w=document.createElement('div');w.className='pwf';i.parentNode.insertBefore(w,i);w.appendChild(i);
+ const b=document.createElement('button');b.type='button';b.className='eye';w.appendChild(b);
+ const set=show=>{i.type=show?'text':'password';b.innerHTML=show?EYEOFF:EYE;b.setAttribute('aria-label',show?'Ocultar contraseña':'Mostrar contraseña');b.setAttribute('aria-pressed',String(show))};
+ b.onclick=()=>set(i.type==='password');i._hide=()=>set(false);set(false)});
+/* ---------- Inicio ---------- */
+(function(){
+ const rem=LS.get('ann_remember',null),ses=SS.get('ann_session'),users=LS.get('ann_users',{});
+ const m=rem||ses,msg=SS.get('ann_msg');if(msg){SS.del('ann_msg');setTimeout(()=>toast(msg),300)}
+ if(m&&users[m]){enter(m);return}
+ if(Object.keys(users).length)setMode('log');
+})();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body></html>
